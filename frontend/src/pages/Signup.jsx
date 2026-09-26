@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Check, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+
 import { useAuth } from "../context/AuthContext";
-import {
-  BrainCircuit,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  User,
-  ArrowRight,
-  Check,
-  Sparkles,
-} from "lucide-react";
+import { Alert, Button, Logo } from "../components/ui";
+import Input, { Field } from "../components/ui/Input";
+
+const strengthColors = {
+  Weak: "bg-[var(--color-danger)]",
+  Medium: "bg-[var(--color-warning)]",
+  Strong: "bg-[var(--color-primary)]",
+  "Very strong": "bg-[var(--color-success)]",
+};
 
 const Signup = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
-  
 
   const [form, setForm] = useState({
     name: "",
@@ -29,13 +28,10 @@ const Signup = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-
+    setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
   };
 
@@ -43,10 +39,7 @@ const Signup = () => {
     const password = form.password;
 
     if (!password) {
-      return {
-        label: "",
-        width: "0%",
-      };
+      return { label: "", width: "0%" };
     }
 
     let score = 0;
@@ -56,31 +49,10 @@ const Signup = () => {
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
 
-    if (score <= 1) {
-      return {
-        label: "Weak",
-        width: "25%",
-      };
-    }
-
-    if (score === 2) {
-      return {
-        label: "Medium",
-        width: "50%",
-      };
-    }
-
-    if (score === 3) {
-      return {
-        label: "Strong",
-        width: "75%",
-      };
-    }
-
-    return {
-      label: "Very strong",
-      width: "100%",
-    };
+    if (score <= 1) return { label: "Weak", width: "25%" };
+    if (score === 2) return { label: "Medium", width: "50%" };
+    if (score === 3) return { label: "Strong", width: "75%" };
+    return { label: "Very strong", width: "100%" };
   };
 
   const strength = getPasswordStrength();
@@ -88,12 +60,7 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !form.name ||
-      !form.email ||
-      !form.password ||
-      !form.confirmPassword
-    ) {
+    if (!form.name || !form.email || !form.password || !form.confirmPassword) {
       setError("Please fill in all fields.");
       return;
     }
@@ -104,14 +71,13 @@ const Signup = () => {
     }
 
     if (!agree) {
-      setError(
-        "Please accept the Terms of Service and Privacy Policy."
-      );
+      setError("Please accept the Terms of Service and Privacy Policy.");
       return;
     }
 
     try {
       setError("");
+      setLoading(true);
 
       await register({
         name: form.name,
@@ -120,470 +86,175 @@ const Signup = () => {
       });
 
       navigate("/dashboard");
-
     } catch (error) {
       setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-
-      {/* ================= BACKGROUND ================= */}
-
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-slate-950" />
-
-        <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-violet-600/20 blur-[110px] animate-pulse" />
-
-        <div className="absolute -right-32 top-1/4 h-[420px] w-[420px] rounded-full bg-cyan-500/15 blur-[110px] animate-pulse" />
-
-        <div className="absolute bottom-[-220px] left-1/3 h-[450px] w-[450px] rounded-full bg-fuchsia-600/10 blur-[110px]" />
-
-        {/* Grid */}
-
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage: `
-              linear-gradient(
-                rgba(255,255,255,0.4) 1px,
-                transparent 1px
-              ),
-              linear-gradient(
-                90deg,
-                rgba(255,255,255,0.4) 1px,
-                transparent 1px
-              )
-            `,
-            backgroundSize: "55px 55px",
-          }}
-        />
-
-        {/* Floating Nodes */}
-
-        <div className="absolute left-[12%] top-[20%] h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_25px_8px_rgba(34,211,238,0.2)] animate-pulse" />
-
-        <div className="absolute left-[24%] top-[70%] h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_25px_8px_rgba(139,92,246,0.2)] animate-pulse" />
-
-        <div className="absolute right-[16%] top-[25%] h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_25px_8px_rgba(217,70,239,0.2)] animate-pulse" />
-
-        <div className="absolute right-[28%] bottom-[20%] h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_25px_8px_rgba(34,211,238,0.2)] animate-pulse" />
-
-        {/* Connecting Lines */}
-
-        <div className="absolute left-[13%] top-[21%] h-px w-[14%] rotate-[18deg] bg-gradient-to-r from-cyan-400/30 to-violet-400/10" />
-
-        <div className="absolute left-[25%] top-[70%] h-px w-[17%] rotate-[-20deg] bg-gradient-to-r from-violet-400/20 to-fuchsia-400/10" />
-
-        <div className="absolute right-[17%] top-[26%] h-px w-[16%] rotate-[25deg] bg-gradient-to-r from-fuchsia-400/20 to-cyan-400/10" />
-      </div>
-
-      {/* ================= MAIN ================= */}
-
-      <main className="relative z-10 min-h-screen px-5 py-3">
-
-        {/* ================= HEADER ================= */}
-
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-
-          <Link
-            to="/"
-            className="flex items-center gap-2.5"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-lg shadow-violet-500/20">
-              <BrainCircuit size={21} />
-            </div>
-
-            <span className="text-lg font-bold tracking-tight">
-              Learn<span className="text-cyan-400">AI</span>
-            </span>
-          </Link>
-
+    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-5 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex justify-center">
+          <Logo />
         </div>
 
-        {/* ================= CONTENT ================= */}
-
-        <div className="mx-auto grid min-h-[calc(100vh-60px)] max-w-6xl items-start gap-10 pt-2 lg:grid-cols-2">
-
-          {/* ================= LEFT SIDE ================= */}
-
-          <div className="hidden lg:block pt-16">
-
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-3 py-1.5 text-xs text-violet-300">
-              <Sparkles size={13} />
-              Start your AI-powered journey
-            </div>
-
-            <h1 className="max-w-xl text-4xl font-bold leading-tight xl:text-5xl">
-              Turn learning into an{" "}
-
-              <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
-                intelligent experience.
-              </span>
+        <div className="rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-7">
+          <div className="mb-6">
+            <h1 className="text-xl font-semibold tracking-tight">
+              Create your account
             </h1>
-
-            <p className="mt-5 max-w-lg text-sm leading-6 text-slate-400">
-              Create your account and unlock an AI learning environment
-              designed to help you understand, practice, and improve faster.
+            <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
+              Start your personalized AI learning journey.
             </p>
-
-            {/* AI Journey */}
-
-            <div className="relative mt-8 h-52 w-full max-w-lg">
-
-              {/* Central Brain */}
-
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-
-                <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-violet-400/30 bg-violet-500/10 shadow-[0_0_60px_rgba(139,92,246,0.25)] backdrop-blur-xl">
-
-                  <BrainCircuit
-                    size={40}
-                    className="text-violet-300"
-                  />
-
-                </div>
-
-              </div>
-
-              {/* Orbit */}
-
-              <div className="absolute left-1/2 top-1/2 h-40 w-72 -translate-x-1/2 -translate-y-1/2 rotate-12 rounded-[50%] border border-cyan-400/20" />
-
-              <div className="absolute left-1/2 top-1/2 h-40 w-72 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-[50%] border border-violet-400/20" />
-
-              {/* AI Tutor */}
-
-              <div className="absolute left-2 top-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 backdrop-blur-xl">
-
-                <p className="text-[10px] text-slate-500">
-                  AI TUTOR
-                </p>
-
-                <p className="text-xs font-semibold text-cyan-300">
-                  Learn smarter
-                </p>
-
-              </div>
-
-              {/* Quiz */}
-
-              <div className="absolute right-2 top-8 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 backdrop-blur-xl">
-
-                <p className="text-[10px] text-slate-500">
-                  QUIZ
-                </p>
-
-                <p className="text-xs font-semibold text-violet-300">
-                  Test knowledge
-                </p>
-
-              </div>
-
-              {/* Interview */}
-
-              <div className="absolute bottom-2 left-16 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 backdrop-blur-xl">
-
-                <p className="text-[10px] text-slate-500">
-                  INTERVIEW
-                </p>
-
-                <p className="text-xs font-semibold text-fuchsia-300">
-                  Build confidence
-                </p>
-
-              </div>
-
-              {/* Planner */}
-
-              <div className="absolute bottom-4 right-12 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 backdrop-blur-xl">
-
-                <p className="text-[10px] text-slate-500">
-                  PLANNER
-                </p>
-
-                <p className="text-xs font-semibold text-cyan-300">
-                  Stay on track
-                </p>
-
-              </div>
-
-            </div>
           </div>
 
-          {/* ================= SIGNUP CARD ================= */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Field label="Full name" htmlFor="name">
+              <Input
+                id="name"
+                type="text"
+                name="name"
+                icon={User}
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Enter your name"
+              />
+            </Field>
 
-          <div className="mx-auto w-full max-w-md lg:-mt-10">
+            <Field label="Email address" htmlFor="email">
+              <Input
+                id="email"
+                type="email"
+                name="email"
+                icon={Mail}
+                value={form.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+              />
+            </Field>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.055] p-5 shadow-2xl shadow-black/30 backdrop-blur-2xl">
-
-              {/* Header */}
-
-              <div className="mb-4">
-
-                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/20 to-cyan-400/20 text-violet-300 ring-1 ring-white/10">
-                  <User size={20} />
-                </div>
-
-                <h2 className="text-2xl font-bold">
-                  Create your account
-                </h2>
-
-                <p className="mt-1.5 text-sm text-slate-400">
-                  Start your personalized AI learning journey.
-                </p>
-
-              </div>
-
-              {/* Form */}
-
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-3"
-              >
-
-                {/* Name */}
-
-                <div>
-
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Full name
-                  </label>
-
-                  <div className="relative">
-
-                    <User
-                      size={17}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-
-                    <input
-                      type="text"
-                      name="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="Enter your name"
-                      className="w-full rounded-xl border border-white/10 bg-black/20 py-2 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/10"
-                    />
-
-                  </div>
-
-                </div>
-
-                {/* Email */}
-
-                <div>
-
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Email address
-                  </label>
-
-                  <div className="relative">
-
-                    <Mail
-                      size={17}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-
-                    <input
-                      type="email"
-                      name="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="you@example.com"
-                      className="w-full rounded-xl border border-white/10 bg-black/20 py-2 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/10"
-                    />
-
-                  </div>
-
-                </div>
-
-                {/* Password */}
-
-                <div>
-
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Password
-                  </label>
-
-                  <div className="relative">
-
-                    <Lock
-                      size={17}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      value={form.password}
-                      onChange={handleChange}
-                      placeholder="Create a password"
-                      className="w-full rounded-xl border border-white/10 bg-black/20 py-2 pl-10 pr-11 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/10"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-white"
-                    >
-                      {showPassword ? (
-                        <EyeOff size={17} />
-                      ) : (
-                        <Eye size={17} />
-                      )}
-                    </button>
-
-                  </div>
-
-                  {/* Password Strength */}
-
-                  {form.password && (
-                    <div className="mt-2">
-
-                      <div className="mb-1 flex justify-between text-[10px]">
-
-                        <span className="text-slate-500">
-                          Password strength
-                        </span>
-
-                        <span className="text-slate-300">
-                          {strength.label}
-                        </span>
-
-                      </div>
-
-                      <div className="h-1 overflow-hidden rounded-full bg-white/10">
-
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-300"
-                          style={{
-                            width: strength.width,
-                          }}
-                        />
-
-                      </div>
-
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Confirm Password */}
-
-                <div>
-
-                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Confirm password
-                  </label>
-
-                  <div className="relative">
-
-                    <Lock
-                      size={17}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                    />
-
-                    <input
-                      type={showConfirm ? "text" : "password"}
-                      name="confirmPassword"
-                      value={form.confirmPassword}
-                      onChange={handleChange}
-                      placeholder="Confirm your password"
-                      className="w-full rounded-xl border border-white/10 bg-black/20 py-2 pl-10 pr-11 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/10"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-white"
-                    >
-                      {showConfirm ? (
-                        <EyeOff size={17} />
-                      ) : (
-                        <Eye size={17} />
-                      )}
-                    </button>
-
-                  </div>
-
-                </div>
-
-                {/* Error */}
-
-                {error && (
-                  <div className="rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2 text-xs text-red-300">
-                    {error}
-                  </div>
-                )}
-
-                {/* Terms */}
-
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-400">
-
+            <Field label="Password" htmlFor="password">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                icon={Lock}
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Create a password"
+                iconRight={
                   <button
                     type="button"
-                    onClick={() => setAgree(!agree)}
-                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
-                      agree
-                        ? "border-violet-400 bg-violet-500 text-white"
-                        : "border-white/20 bg-white/5"
-                    }`}
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-[var(--color-text-faint)] hover:text-[var(--color-text-secondary)]"
                   >
-                    {agree && <Check size={11} />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
+                }
+              />
 
-                  <span>
-                    I agree to the{" "}
-                    <span className="text-violet-300">
-                      Terms of Service
-                    </span>{" "}
-                    and{" "}
-                    <span className="text-cyan-300">
-                      Privacy Policy
+              {form.password && (
+                <div className="mt-2">
+                  <div className="mb-1 flex justify-between text-[11px]">
+                    <span className="text-[var(--color-text-muted)]">
+                      Password strength
                     </span>
-                  </span>
+                    <span className="text-[var(--color-text-secondary)]">
+                      {strength.label}
+                    </span>
+                  </div>
 
-                </label>
+                  <div className="h-1 overflow-hidden rounded-full bg-[var(--color-surface-hover)]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        strengthColors[strength.label] || ""
+                      }`}
+                      style={{ width: strength.width }}
+                    />
+                  </div>
+                </div>
+              )}
+            </Field>
 
-                {/* Submit */}
+            <Field label="Confirm password" htmlFor="confirmPassword">
+              <Input
+                id="confirmPassword"
+                type={showConfirm ? "text" : "password"}
+                name="confirmPassword"
+                icon={Lock}
+                value={form.confirmPassword}
+                onChange={handleChange}
+                placeholder="Confirm your password"
+                iconRight={
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(!showConfirm)}
+                    className="text-[var(--color-text-faint)] hover:text-[var(--color-text-secondary)]"
+                  >
+                    {showConfirm ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                }
+              />
+            </Field>
 
-                <button
-                  type="submit"
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition duration-300 hover:scale-[1.01] hover:shadow-violet-500/30"
-                >
-                  Create account
+            {error && <Alert variant="error">{error}</Alert>}
 
-                  <ArrowRight
-                    size={17}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  />
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[var(--color-text-muted)]">
+              <button
+                type="button"
+                onClick={() => setAgree(!agree)}
+                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                  agree
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+                    : "border-[var(--color-border-hover)]"
+                }`}
+              >
+                {agree && <Check className="h-3 w-3" />}
+              </button>
 
-                </button>
+              <span>
+                I agree to the{" "}
+                <span className="text-[var(--color-text-secondary)]">
+                  Terms of Service
+                </span>{" "}
+                and{" "}
+                <span className="text-[var(--color-text-secondary)]">
+                  Privacy Policy
+                </span>
+              </span>
+            </label>
 
-              </form>
+            <Button
+              type="submit"
+              loading={loading}
+              iconRight={ArrowRight}
+              className="w-full"
+            >
+              {loading ? "Creating account..." : "Create account"}
+            </Button>
+          </form>
 
-              {/* Footer */}
-
-              <p className="mt-3 text-center text-xs text-slate-500">
-
-                Already learning with LearnAI?{" "}
-
-                <Link
-                  to="/login"
-                  className="font-medium text-cyan-400 hover:text-cyan-300"
-                >
-                  Sign in
-                </Link>
-
-              </p>
-
-            </div>
-          </div>
-
+          <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
+            Already learning with LearnAI?{" "}
+            <Link
+              to="/login"
+              className="font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
+            >
+              Sign in
+            </Link>
+          </p>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

@@ -1,25 +1,54 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
-  BrainCircuit,
-  CheckCircle2,
-  Clock3,
-  Lightbulb,
-  Target,
-  Sparkles,
   BookOpen,
+  Brain,
+  CheckCircle2,
+  Lightbulb,
+  Loader2,
+  Map,
+  Sparkles,
+  Target,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 
 import { getLearningPlan } from "../services/api";
+import AppLayout from "../components/AppLayout";
+import { Alert, Button, Card, EmptyState, PageHeader } from "../components/ui";
 
+const focusAreas = [
+  {
+    icon: CheckCircle2,
+    tone: "success",
+    title: "Strong areas",
+    description:
+      "Continue practicing topics where your performance is already strong.",
+  },
+  {
+    icon: Target,
+    tone: "warning",
+    title: "Weak areas",
+    description:
+      "Focus more time on concepts where your quiz or interview performance needs improvement.",
+  },
+  {
+    icon: BookOpen,
+    tone: "primary",
+    title: "Recommended topics",
+    description:
+      "Follow the AI-generated topics and use them as your next study targets.",
+  },
+];
+
+const toneClasses = {
+  success: "bg-[var(--color-success-muted)] text-[var(--color-success)]",
+  warning: "bg-[var(--color-warning-muted)] text-[var(--color-warning)]",
+  primary: "bg-[var(--color-primary-muted)] text-[var(--color-primary)]",
+};
 
 const Planner = () => {
   const [plan, setPlan] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
 
   const generatePlan = async () => {
     try {
@@ -30,309 +59,121 @@ const Planner = () => {
 
       setPlan(data.plan);
     } catch (error) {
-      setError(
-        error.message ||
-          "Failed to generate learning plan."
-      );
+      setError(error.message || "Failed to generate learning plan.");
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <AppLayout>
+      <PageHeader
+        title="Learning Planner"
+        description="A personalized study plan based on your quiz and interview history."
+        icon={Map}
+        actions={
+          <Button
+            onClick={generatePlan}
+            loading={loading}
+            icon={!loading ? Sparkles : undefined}
+          >
+            {loading ? "Analyzing..." : plan ? "Regenerate plan" : "Generate plan"}
+          </Button>
+        }
+      />
 
-      {/* Header */}
-      <header className="border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      {error && (
+        <Alert variant="error" className="mb-6">
+          {error}
+        </Alert>
+      )}
 
+      {!plan && !loading && !error && (
+        <Card>
+          <EmptyState
+            icon={Target}
+            title="Ready to plan your next step?"
+            description="Generate a personalized learning plan based on your completed quizzes and interviews."
+            action={
+              <Button size="sm" icon={Sparkles} onClick={generatePlan}>
+                Generate plan
+              </Button>
+            }
+          />
+        </Card>
+      )}
+
+      {loading && (
+        <Card className="p-6">
           <div className="flex items-center gap-4">
-
-            <Link
-              to="/dashboard"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition hover:bg-white/10"
-            >
-              <ArrowLeft size={20} />
-            </Link>
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500">
-                <BrainCircuit size={22} />
-              </div>
-
-              <div>
-                <h1 className="font-semibold">
-                  Learning Planner
-                </h1>
-
-                <p className="text-xs text-slate-400">
-                  Your personalized AI study plan
-                </p>
-              </div>
-
+            <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary-muted)]">
+              <Loader2 className="h-5 w-5 animate-spin text-[var(--color-primary)]" />
             </div>
-          </div>
-
-
-          <div className="flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-sm text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            AI Online
-          </div>
-
-        </div>
-      </header>
-
-
-      <main className="mx-auto max-w-5xl px-6 py-10">
-
-        {/* Hero */}
-        <section className="mb-8 rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[0.08] to-cyan-500/[0.04] p-8">
-
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
 
             <div>
-
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/10">
-                <Sparkles
-                  size={24}
-                  className="text-violet-300"
-                />
-              </div>
-
-              <h2 className="text-3xl font-bold">
-                Your AI Learning Plan
-              </h2>
-
-              <p className="mt-3 max-w-2xl leading-7 text-slate-400">
-                Your recent quiz and interview performance
-                is analyzed to identify strengths, weaknesses,
-                and what you should study next.
+              <p className="text-sm font-medium">
+                AI is analyzing your progress...
               </p>
+              <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
+                Reviewing your quiz and interview results.
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
 
+      {plan && !loading && (
+        <div className="space-y-5">
+          <Card className="p-6 sm:p-7">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-muted)]">
+                <Brain className="h-4.5 w-4.5 text-[var(--color-primary)]" />
+              </div>
+              <h2 className="text-base font-semibold">AI analysis</h2>
             </div>
 
-
-            <button
-              onClick={generatePlan}
-              disabled={loading}
-              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-4 font-semibold transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-
-              {loading ? (
-                <>
-                  <Clock3
-                    size={18}
-                    className="animate-spin"
-                  />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Sparkles size={18} />
-                  Generate Plan
-                </>
-              )}
-
-            </button>
-
-          </div>
-
-        </section>
-
-
-        {/* Error */}
-        {error && (
-          <div className="mb-6 rounded-2xl border border-red-400/20 bg-red-400/5 px-5 py-4 text-sm text-red-300">
-            {error}
-          </div>
-        )}
-
-
-        {/* Empty State */}
-        {!plan && !loading && !error && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-16 text-center">
-
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10">
-              <Target
-                size={30}
-                className="text-cyan-300"
-              />
+            <div className="prose-app">
+              <ReactMarkdown>{plan}</ReactMarkdown>
             </div>
+          </Card>
 
-            <h3 className="text-xl font-semibold">
-              Ready to plan your next step?
-            </h3>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {focusAreas.map((area) => (
+              <Card key={area.title} className="p-5">
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] ${toneClasses[area.tone]}`}
+                >
+                  <area.icon className="h-4.5 w-4.5" />
+                </div>
 
-            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-400">
-              Generate a personalized learning plan based
-              on your completed quizzes and interviews.
-            </p>
+                <h3 className="mt-4 text-sm font-semibold">{area.title}</h3>
 
+                <p className="mt-1.5 text-sm leading-6 text-[var(--color-text-muted)]">
+                  {area.description}
+                </p>
+              </Card>
+            ))}
           </div>
-        )}
 
-
-        {/* Loading */}
-        {loading && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
-
-            <div className="flex items-center gap-4">
-
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10">
-                <BrainCircuit
-                  size={22}
-                  className="animate-pulse text-violet-300"
-                />
+          <Card className="p-6 sm:p-7">
+            <div className="flex gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-warning-muted)]">
+                <Lightbulb className="h-4.5 w-4.5 text-[var(--color-warning)]" />
               </div>
 
               <div>
-                <p className="font-medium">
-                  AI is analyzing your progress...
-                </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Reviewing your quiz and interview results.
+                <h3 className="text-sm font-semibold">Your next action</h3>
+                <p className="mt-1.5 text-sm leading-7 text-[var(--color-text-secondary)]">
+                  Follow the recommended topics and complete another quiz or
+                  interview to update your learning plan.
                 </p>
               </div>
-
             </div>
-
-          </div>
-        )}
-
-
-        {/* Plan */}
-        {plan && !loading && (
-          <div className="space-y-5">
-
-            {/* Overall */}
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7">
-
-              <div className="mb-5 flex items-center gap-3">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
-                  <BrainCircuit
-                    size={21}
-                    className="text-violet-300"
-                  />
-                </div>
-
-                <h3 className="text-lg font-semibold">
-                  AI Analysis
-                </h3>
-
-              </div>
-
-              <div className="prose prose-invert max-w-none prose-p:text-slate-300 prose-li:text-slate-300">
-                <ReactMarkdown>
-                  {plan}
-                </ReactMarkdown>
-              </div>
-
-            </div>
-
-
-            {/* Study Actions */}
-            <div className="grid gap-5 md:grid-cols-3">
-
-              <div className="rounded-3xl border border-emerald-400/10 bg-emerald-400/[0.04] p-6">
-
-                <CheckCircle2
-                  size={22}
-                  className="mb-4 text-emerald-400"
-                />
-
-                <h3 className="font-semibold">
-                  Strong Areas
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Continue practicing topics where your
-                  performance is already strong.
-                </p>
-
-              </div>
-
-
-              <div className="rounded-3xl border border-orange-400/10 bg-orange-400/[0.04] p-6">
-
-                <Target
-                  size={22}
-                  className="mb-4 text-orange-300"
-                />
-
-                <h3 className="font-semibold">
-                  Weak Areas
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Focus more time on concepts where your
-                  quiz or interview performance needs improvement.
-                </p>
-
-              </div>
-
-
-              <div className="rounded-3xl border border-cyan-400/10 bg-cyan-400/[0.04] p-6">
-
-                <BookOpen
-                  size={22}
-                  className="mb-4 text-cyan-300"
-                />
-
-                <h3 className="font-semibold">
-                  Recommended Topics
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Follow the AI-generated topics and use
-                  them as your next study targets.
-                </p>
-
-              </div>
-
-            </div>
-
-
-            {/* Next Action */}
-            <div className="rounded-3xl border border-violet-400/20 bg-gradient-to-r from-violet-500/[0.08] to-cyan-500/[0.05] p-7">
-
-              <div className="flex gap-4">
-
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-                  <Lightbulb
-                    size={22}
-                    className="text-violet-300"
-                  />
-                </div>
-
-                <div>
-
-                  <h3 className="font-semibold">
-                    Your Next Action
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-7 text-slate-300">
-                    Follow the recommended topics and
-                    complete another quiz or interview to
-                    update your learning plan.
-                  </p>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-        )}
-
-      </main>
-    </div>
+          </Card>
+        </div>
+      )}
+    </AppLayout>
   );
 };
-
 
 export default Planner;

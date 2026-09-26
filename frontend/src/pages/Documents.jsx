@@ -1,18 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
+  FileCheck2,
   FileText,
-  Upload,
-  CheckCircle,
-  AlertCircle,
+  Loader2,
+  ShieldCheck,
   Trash2,
+  Upload,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import {
-  uploadDocument,
-  getDocuments,
-  deleteDocument,
-} from "../services/api";
+
+import { deleteDocument, getDocuments, uploadDocument } from "../services/api";
+import AppLayout from "../components/AppLayout";
+import { Alert, Badge, Button, Card, EmptyState, PageHeader } from "../components/ui";
+
+const supportFeatures = [
+  {
+    icon: FileText,
+    title: "Supported files",
+    description: "PDF, TXT and DOCX",
+  },
+  {
+    icon: Upload,
+    title: "Automatic processing",
+    description: "Documents are split and embedded automatically.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Private RAG",
+    description: "Your documents are isolated by user account.",
+  },
+];
 
 const Documents = () => {
   const fileInputRef = useRef(null);
@@ -131,253 +147,161 @@ const Documents = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-5xl">
+    <AppLayout>
+      <PageHeader
+        title="Study Documents"
+        description="Upload study material for your AI learning agents."
+        icon={FileCheck2}
+      />
 
-        {/* Header */}
-        <div className="mb-8 flex items-center gap-4">
-          <Link
-            to="/dashboard"
-            className="rounded-xl border border-white/10 bg-white/5 p-2.5 transition hover:bg-white/10"
-          >
-            <ArrowLeft size={20} />
-          </Link>
-
-          <div>
-            <h1 className="text-3xl font-bold">
-              Study Documents
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-400">
-              Upload study material for your AI learning agents.
-            </p>
-          </div>
+      {/* Upload area */}
+      <div
+        onClick={() => fileInputRef.current?.click()}
+        className="group cursor-pointer rounded-[var(--radius-xl)] border-2 border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surface-hover)] sm:p-14"
+      >
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-primary-muted)]">
+          <Upload className="h-6 w-6 text-[var(--color-primary)]" />
         </div>
 
-        {/* Main Card */}
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+        <h2 className="text-base font-semibold">
+          Upload your study material
+        </h2>
 
-          {/* Upload Area */}
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="group cursor-pointer rounded-3xl border-2 border-dashed border-slate-700 bg-slate-900/50 p-12 text-center transition hover:border-cyan-400/50 hover:bg-slate-900"
-          >
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-400">
-              <Upload size={30} />
-            </div>
+        <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
+          Click here to select a PDF, TXT, or DOCX file
+        </p>
 
-            <h2 className="text-xl font-semibold">
-              Upload your study material
-            </h2>
+        <p className="mt-2 text-xs text-[var(--color-text-faint)]">
+          Maximum file size: 10 MB
+        </p>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Click here to select a PDF, TXT, or DOCX file
-            </p>
-
-            <p className="mt-3 text-xs text-slate-500">
-              Maximum file size: 10 MB
-            </p>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.txt,.docx"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </div>
-
-          {/* Selected File */}
-          {selectedFile && (
-            <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-white/10 bg-slate-900 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-400">
-                  <FileText size={22} />
-                </div>
-
-                <div>
-                  <p className="max-w-[250px] truncate font-medium sm:max-w-md">
-                    {selectedFile.name}
-                  </p>
-
-                  <p className="text-xs text-slate-500">
-                    {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={handleUpload}
-                disabled={uploading}
-                className="rounded-xl bg-cyan-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {uploading ? "Processing..." : "Upload"}
-              </button>
-            </div>
-          )}
-
-          {/* Success */}
-          {success && (
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-emerald-300">
-              <CheckCircle
-                size={20}
-                className="mt-0.5 shrink-0"
-              />
-
-              <p className="text-sm">
-                {success}
-              </p>
-            </div>
-          )}
-
-          {/* Error */}
-          {error && (
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-red-300">
-              <AlertCircle
-                size={20}
-                className="mt-0.5 shrink-0"
-              />
-
-              <p className="text-sm">
-                {error}
-              </p>
-            </div>
-          )}
-
-          {/* Documents */}
-          <div className="mt-10">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold">
-                  Your Documents
-                </h2>
-
-                <p className="mt-1 text-sm text-slate-400">
-                  Study materials available to your AI agents.
-                </p>
-              </div>
-
-              <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-400">
-                {documents.length}{" "}
-                {documents.length === 1 ? "document" : "documents"}
-              </span>
-            </div>
-
-            {loadingDocuments ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
-                <p className="text-sm text-slate-400">
-                  Loading documents...
-                </p>
-              </div>
-            ) : documents.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
-                <FileText
-                  size={32}
-                  className="mx-auto mb-3 text-slate-600"
-                />
-
-                <p className="text-slate-400">
-                  No documents uploaded yet.
-                </p>
-
-                <p className="mt-1 text-xs text-slate-600">
-                  Upload study material to start using your AI agents.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {documents.map((document) => (
-                  <div
-                    key={document.id}
-                    className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:bg-white/[0.05] sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="shrink-0 rounded-xl bg-cyan-400/10 p-3 text-cyan-400">
-                        <FileText size={20} />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {document.filename}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          {(document.size / (1024 * 1024)).toFixed(2)} MB
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() =>
-                        handleDelete(document.id, document.filename)
-                      }
-                      disabled={deletingFile === document.filename}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Trash2 size={16} />
-
-                      {deletingFile === document.filename
-                        ? "Deleting..."
-                        : "Delete"}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Features */}
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <FileText
-                className="mb-3 text-cyan-400"
-                size={22}
-              />
-
-              <h3 className="font-semibold">
-                Supported Files
-              </h3>
-
-              <p className="mt-1 text-sm text-slate-400">
-                PDF, TXT and DOCX
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <Upload
-                className="mb-3 text-purple-400"
-                size={22}
-              />
-
-              <h3 className="font-semibold">
-                Automatic Processing
-              </h3>
-
-              <p className="mt-1 text-sm text-slate-400">
-                Documents are split and embedded automatically.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <CheckCircle
-                className="mb-3 text-emerald-400"
-                size={22}
-              />
-
-              <h3 className="font-semibold">
-                Private RAG
-              </h3>
-
-              <p className="mt-1 text-sm text-slate-400">
-                Your documents are isolated by user account.
-              </p>
-            </div>
-
-          </div>
-        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.txt,.docx"
+          onChange={handleFileChange}
+          className="hidden"
+        />
       </div>
-    </div>
+
+      {/* Selected file */}
+      {selectedFile && (
+        <Card className="mt-5 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-muted)]">
+              <FileText className="h-5 w-5 text-[var(--color-primary)]" />
+            </div>
+
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">
+                {selectedFile.name}
+              </p>
+
+              <p className="text-xs text-[var(--color-text-faint)]">
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+              </p>
+            </div>
+          </div>
+
+          <Button loading={uploading} onClick={handleUpload} className="shrink-0">
+            {uploading ? "Processing..." : "Upload"}
+          </Button>
+        </Card>
+      )}
+
+      {success && (
+        <Alert variant="success" className="mt-5">
+          {success}
+        </Alert>
+      )}
+
+      {error && (
+        <Alert variant="error" className="mt-5">
+          {error}
+        </Alert>
+      )}
+
+      {/* Documents list */}
+      <section className="mt-9">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold">Your documents</h2>
+            <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
+              Study materials available to your AI agents.
+            </p>
+          </div>
+
+          <Badge>
+            {documents.length} {documents.length === 1 ? "document" : "documents"}
+          </Badge>
+        </div>
+
+        {loadingDocuments ? (
+          <Card className="flex items-center justify-center gap-2.5 p-10 text-sm text-[var(--color-text-muted)]">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Loading documents...
+          </Card>
+        ) : documents.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon={FileText}
+              title="No documents uploaded yet"
+              description="Upload study material to start using your AI agents."
+            />
+          </Card>
+        ) : (
+          <div className="space-y-2.5">
+            {documents.map((document) => (
+              <Card
+                key={document.id}
+                hoverable
+                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-muted)]">
+                    <FileText className="h-4.5 w-4.5 text-[var(--color-primary)]" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {document.filename}
+                    </p>
+
+                    <p className="mt-0.5 text-xs text-[var(--color-text-faint)]">
+                      {(document.size / (1024 * 1024)).toFixed(2)} MB
+                    </p>
+                  </div>
+                </div>
+
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon={Trash2}
+                  onClick={() => handleDelete(document.id, document.filename)}
+                  disabled={deletingFile === document.filename}
+                  className="shrink-0"
+                >
+                  {deletingFile === document.filename ? "Deleting..." : "Delete"}
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Feature notes */}
+      <section className="mt-9 grid gap-4 sm:grid-cols-3">
+        {supportFeatures.map((feature) => (
+          <Card key={feature.title} className="p-5">
+            <feature.icon className="h-4.5 w-4.5 text-[var(--color-text-secondary)]" />
+            <h3 className="mt-3 text-sm font-semibold">{feature.title}</h3>
+            <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+              {feature.description}
+            </p>
+          </Card>
+        ))}
+      </section>
+    </AppLayout>
   );
 };
 

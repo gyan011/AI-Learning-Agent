@@ -1,11 +1,61 @@
 @import "tailwindcss";
 
+/* =========================================================
+   DESIGN TOKENS
+   A small, intentional palette. Everything in the app pulls
+   from these values so the product reads as one system.
+========================================================= */
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+
+  /* Neutral surfaces */
+  --color-bg: #0a0a0b;
+  --color-bg-subtle: #0d0d0f;
+  --color-surface: #161618;
+  --color-surface-hover: #1c1c1f;
+  --color-surface-raised: #1f1f22;
+
+  /* Borders */
+  --color-border: #27272a;
+  --color-border-hover: #37373c;
+
+  /* Text */
+  --color-text: #f2f2f3;
+  --color-text-secondary: #b0b0b6;
+  --color-text-muted: #7a7a82;
+  --color-text-faint: #55555c;
+
+  /* Brand / primary */
+  --color-primary: #3b6fed;
+  --color-primary-hover: #2f5fd6;
+  --color-primary-active: #2851b8;
+  --color-primary-muted: #3b6fed1a;
+  --color-on-primary: #ffffff;
+
+  /* Semantic */
+  --color-success: #2fae66;
+  --color-success-muted: #2fae661a;
+  --color-warning: #d99a30;
+  --color-warning-muted: #d99a301a;
+  --color-danger: #e5484d;
+  --color-danger-muted: #e5484d1a;
+
+  /* Radius scale */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
 :root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #f8fafc;
-  background: #020617;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -20,15 +70,138 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #020617;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: 999px;
+  border: 2px solid var(--color-bg);
+}
+
+/* Markdown content rendered inside chat / plan responses */
+.prose-app {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.prose-app p {
+  margin: 0 0 0.85em;
+}
+
+.prose-app p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-app strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.prose-app ul,
+.prose-app ol {
+  margin: 0 0 0.85em;
+  padding-left: 1.25em;
+}
+
+.prose-app li {
+  margin-bottom: 0.35em;
+}
+
+.prose-app li::marker {
+  color: var(--color-text-muted);
+}
+
+.prose-app h1,
+.prose-app h2,
+.prose-app h3 {
+  color: var(--color-text);
+  font-weight: 600;
+  margin: 1.1em 0 0.5em;
+  line-height: 1.35;
+}
+
+.prose-app h1:first-child,
+.prose-app h2:first-child,
+.prose-app h3:first-child {
+  margin-top: 0;
+}
+
+.prose-app code {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.1em 0.4em;
+  font-size: 0.85em;
+  color: var(--color-text);
+}
+
+.prose-app pre {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85em 1em;
+  overflow-x: auto;
+}
+
+.prose-app pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.prose-app a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.15s ease-out;
 }

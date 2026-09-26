@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
-  ArrowLeft,
   BarChart3,
-  BrainCircuit,
   Coins,
+  Layers,
+  Loader2,
   MessageSquare,
   RefreshCw,
   Sparkles,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 import { getUsage } from "../services/api";
+import AppLayout from "../components/AppLayout";
+import { Alert, Button, Card, EmptyState, PageHeader, ProgressBar } from "../components/ui";
 
 const Usage = () => {
   const [usage, setUsage] = useState(null);
@@ -37,169 +38,103 @@ const Usage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
-
-        {/* Header */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/dashboard"
-              className="rounded-xl border border-white/10 bg-white/5 p-2.5 transition hover:bg-white/10"
-            >
-              <ArrowLeft size={20} />
-            </Link>
-
-            <div>
-              <h1 className="text-3xl font-bold">
-                AI Usage Analytics
-              </h1>
-
-              <p className="mt-1 text-sm text-slate-400">
-                Monitor your AI requests and token consumption.
-              </p>
-            </div>
-          </div>
-
-          <button
+    <AppLayout>
+      <PageHeader
+        title="AI Usage Analytics"
+        description="Monitor your AI requests and token consumption."
+        icon={BarChart3}
+        actions={
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            loading={loading}
             onClick={loadUsage}
-            disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium transition hover:bg-white/10 disabled:opacity-50"
           >
-            <RefreshCw
-              size={17}
-              className={loading ? "animate-spin" : ""}
-            />
             Refresh
-          </button>
+          </Button>
+        }
+      />
+
+      {error && (
+        <Alert variant="error" className="mb-6">
+          {error}
+        </Alert>
+      )}
+
+      {loading && !usage ? (
+        <div className="flex min-h-[360px] items-center justify-center gap-2.5 text-sm text-[var(--color-text-muted)]">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Loading analytics...
         </div>
-
-        {/* Error */}
-        {error && (
-          <div className="mb-6 rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-300">
-            {error}
+      ) : usage ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              icon={Activity}
+              label="Total requests"
+              value={usage.total_requests}
+            />
+            <StatCard
+              icon={Coins}
+              label="Total tokens"
+              value={usage.total_tokens.toLocaleString()}
+            />
+            <StatCard
+              icon={MessageSquare}
+              label="Input tokens"
+              value={usage.input_tokens.toLocaleString()}
+            />
+            <StatCard
+              icon={Sparkles}
+              label="Output tokens"
+              value={usage.output_tokens.toLocaleString()}
+            />
           </div>
-        )}
 
-        {loading && !usage ? (
-          <div className="flex min-h-[400px] items-center justify-center">
-            <div className="flex items-center gap-3 text-slate-400">
-              <RefreshCw size={20} className="animate-spin" />
-              Loading analytics...
-            </div>
-          </div>
-        ) : usage ? (
-          <>
-            {/* Summary Cards */}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
-              <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400">
-                  <Activity size={22} />
-                </div>
-
-                <p className="text-sm text-slate-400">
-                  Total Requests
-                </p>
-
-                <p className="mt-2 text-3xl font-bold">
-                  {usage.total_requests}
-                </p>
+          <Card className="mt-6 p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-muted)]">
+                <BarChart3 className="h-4 w-4 text-[var(--color-primary)]" />
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-purple-400/10 text-purple-400">
-                  <Coins size={22} />
-                </div>
-
-                <p className="text-sm text-slate-400">
-                  Total Tokens
-                </p>
-
-                <p className="mt-2 text-3xl font-bold">
-                  {usage.total_tokens.toLocaleString()}
+              <div>
+                <h2 className="text-sm font-semibold">Usage by feature</h2>
+                <p className="text-xs text-[var(--color-text-muted)]">
+                  See which AI tools consume the most tokens.
                 </p>
               </div>
-
-              <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-400/10 text-blue-400">
-                  <MessageSquare size={22} />
-                </div>
-
-                <p className="text-sm text-slate-400">
-                  Input Tokens
-                </p>
-
-                <p className="mt-2 text-3xl font-bold">
-                  {usage.input_tokens.toLocaleString()}
-                </p>
-              </div>
-
-              <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400">
-                  <Sparkles size={22} />
-                </div>
-
-                <p className="text-sm text-slate-400">
-                  Output Tokens
-                </p>
-
-                <p className="mt-2 text-3xl font-bold">
-                  {usage.output_tokens.toLocaleString()}
-                </p>
-              </div>
-
             </div>
 
-            {/* Feature Usage */}
-            <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl">
+            {usage.features.length === 0 ? (
+              <EmptyState
+                icon={Layers}
+                title="No AI usage recorded yet"
+                description="Use the AI tools and your usage will appear here."
+              />
+            ) : (
+              <div className="space-y-3">
+                {usage.features.map((item) => {
+                  const share = Math.min(
+                    (item.total_tokens / Math.max(usage.total_tokens, 1)) * 100,
+                    100
+                  );
 
-              <div className="mb-6 flex items-center gap-3">
-                <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-400">
-                  <BarChart3 size={21} />
-                </div>
-
-                <div>
-                  <h2 className="text-xl font-semibold">
-                    Usage by Feature
-                  </h2>
-
-                  <p className="text-sm text-slate-400">
-                    See which AI tools consume the most tokens.
-                  </p>
-                </div>
-              </div>
-
-              {usage.features.length === 0 ? (
-                <div className="py-12 text-center">
-                  <BrainCircuit
-                    size={40}
-                    className="mx-auto mb-4 text-slate-600"
-                  />
-
-                  <p className="text-slate-400">
-                    No AI usage recorded yet.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {usage.features.map((item) => (
+                  return (
                     <div
                       key={item.feature}
-                      className="rounded-2xl border border-white/10 bg-slate-900/60 p-5"
+                      className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-subtle)] p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="rounded-xl bg-white/5 p-2.5">
-                            <BrainCircuit size={19} />
+                          <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface-hover)]">
+                            <Sparkles className="h-4 w-4 text-[var(--color-text-secondary)]" />
                           </div>
 
                           <div>
-                            <p className="font-semibold capitalize">
+                            <p className="text-sm font-semibold capitalize">
                               {item.feature}
                             </p>
-
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[var(--color-text-faint)]">
                               {item.requests} request
                               {item.requests !== 1 ? "s" : ""}
                             </p>
@@ -207,40 +142,38 @@ const Usage = () => {
                         </div>
 
                         <div className="text-right">
-                          <p className="font-semibold">
+                          <p className="text-sm font-semibold">
                             {item.total_tokens.toLocaleString()}
                           </p>
-
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-[var(--color-text-faint)]">
                             tokens
                           </p>
                         </div>
                       </div>
 
-                      {/* Usage bar */}
-                      <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className="h-full rounded-full bg-cyan-400"
-                          style={{
-                            width: `${Math.min(
-                              (item.total_tokens /
-                                Math.max(usage.total_tokens, 1)) *
-                                100,
-                              100
-                            )}%`,
-                          }}
-                        />
-                      </div>
+                      <ProgressBar value={share} className="mt-3.5" />
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </>
-        ) : null}
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        </>
+      ) : null}
+    </AppLayout>
+  );
+};
 
+const StatCard = ({ icon: Icon, label, value }) => {
+  return (
+    <Card className="p-5">
+      <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-muted)]">
+        <Icon className="h-4.5 w-4.5 text-[var(--color-primary)]" />
       </div>
-    </div>
+
+      <p className="mt-4 text-sm text-[var(--color-text-muted)]">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+    </Card>
   );
 };
 
