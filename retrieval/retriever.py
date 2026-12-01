@@ -1,64 +1,77 @@
-from functools import lru_cache
+import logging
 
-from langchain_qdrant import QdrantVectorStore
+import httpx
+from langchain_core.documents import Document
+from qdrant_client import models
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from ingestion.embeddings import get_embeddings
-from config.settings import (
-    QDRANT_URL,
-    QDRANT_API_KEY,
-    QDRANT_COLLECTION_NAME,
-    RETRIEVAL_K,
-)
+from config.settings import QDRANT_COLLECTION_NAME, RETRIEVAL_K
+from ingestion.embeddings import build_query_inference_input
+from retrieval.vector_store import VectorStoreError, ensure_collection
 
-
-@lru_cache(maxsize=1)
-def get_vector_store():
-
-    if not QDRANT_URL:
-        raise RuntimeError("QDRANT_URL is not configured.")
-
-    if not QDRANT_API_KEY:
-        raise RuntimeError("QDRANT_API_KEY is not configured.")
-
-    embeddings = get_embeddings()
-
-    return QdrantVectorStore.from_existing_collection(
-        embedding=embeddings,
-        collection_name=QDRANT_COLLECTION_NAME,
-        url=QDRANT_URL,
-        api_key=QDRANT_API_KEY,
-    )
+logger = logging.getLogger("ai_learning_agent.retriever")
 
 
 def retrieve_documents(
     query: str,
     user_id: int,
-):
+    k: int | None = None,
+) -> list[Document]:
     """
-    Retrieve relevant documents for a specific user.
+    Retrieve relevant LangChain Document chunks for a specific user
+    using Qdrant Cloud hosted inference.
     """
-
     if not query or not query.strip():
         raise ValueError("Query cannot be empty.")
 
     if user_id <= 0:
         raise ValueError("Invalid user ID.")
 
-    vector_store = get_vector_store()
+    limit = k if k is not None else RETRIEVAL_K
+    if limit <= 0:
+        raise ValueError("Retrieval limit must be greater than zero.")
 
-    results = vector_store.similarity_search(
-        query,
-        k=RETRIEVAL_K,
-        filter={
-            "must": [
-                {
-                    "key": "metadata.user_id",
-                    "match": {
-                        "value": str(user_id),
-                    },
-                }
-            ]
-        },
-    )
+    client = ensure_collection()
+    query_input = build_query_inference_input(query)
 
-    return results
+    try:
+        response = client.query_points(
+            collection_name=QDRANT_COLLECTION_NAME,
+            query=query_input,
+            query_filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="metadata.user_id",
+                        match=models.MatchValue(value=str(user_id)),
+                    )
+                ]
+            ),
+            limit=limit,
+            with_payload=True,
+            with_vectors=False,
+        )
+    except (UnexpectedResponse, ResponseHandlingException, httpx.HTTPError, OSError) as exc:
+        logger.error(
+            "Qdrant retrieval failed on '%s': %s",
+            QDRANT_COLLECTION_NAME,
+            type(exc).__name__,
+        )
+        raise VectorStoreError(
+            "Failed to retrieve relevant study material from vector database."
+        ) from exc
+
+    documents: list[Document] = []
+    for point in response.points:
+        payload = point.payload or {}
+        metadata = dict(payload.get("metadata") or {})
+        metadata["_id"] = point.id
+        metadata["_collection_name"] = QDRANT_COLLECTION_NAME
+
+        documents.append(
+            Document(
+                page_content=payload.get("page_content", ""),
+                metadata=metadata,
+            )
+        )
+
+    return documents

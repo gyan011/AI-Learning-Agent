@@ -7,8 +7,6 @@ load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-HF_TOKEN = os.getenv("HF_TOKEN")
-
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 QDRANT_URL = os.getenv("QDRANT_URL")
@@ -17,7 +15,15 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 QDRANT_COLLECTION_NAME = os.getenv(
     "QDRANT_COLLECTION_NAME",
-    "ai_learning_documents",
+    "ai_learning_agent_e5",
+)
+
+QDRANT_BATCH_SIZE = int(
+    os.getenv("QDRANT_BATCH_SIZE", "16")
+)
+
+QDRANT_TIMEOUT = int(
+    os.getenv("QDRANT_TIMEOUT", "30")
 )
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
@@ -44,7 +50,11 @@ TEMPERATURE = float(
 
 EMBEDDING_MODEL = os.getenv(
     "EMBEDDING_MODEL",
-    "sentence-transformers/all-MiniLM-L6-v2"
+    "intfloat/multilingual-e5-small"
+)
+
+EMBEDDING_DIMENSION = int(
+    os.getenv("EMBEDDING_DIMENSION", "384")
 )
 
 

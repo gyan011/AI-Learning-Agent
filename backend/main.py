@@ -88,10 +88,15 @@ FRONTEND_URL = os.getenv(
     "FRONTEND_URL",
     "https://ai-learning-agent-eight.vercel.app"
 )
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in FRONTEND_URL.split(",")
+    if origin.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_URL],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

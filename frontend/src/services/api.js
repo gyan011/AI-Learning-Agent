@@ -1,4 +1,4 @@
-const API_URL = "https://ai-learning-agent-gwil.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://ai-learning-agent-gwil.onrender.com";
 
 export const apiRequest = async (
   endpoint,

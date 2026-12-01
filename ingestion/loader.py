@@ -1,10 +1,11 @@
 from pathlib import Path
 
+from docx import Document as DocxDocument
 from langchain_community.document_loaders import (
     PyPDFLoader,
     TextLoader,
-    Docx2txtLoader,
 )
+from langchain_core.documents import Document
 
 
 SUPPORTED_EXTENSIONS = {
@@ -12,6 +13,20 @@ SUPPORTED_EXTENSIONS = {
     ".txt",
     ".docx",
 }
+
+
+def _load_docx(path: Path) -> list[Document]:
+    doc = DocxDocument(str(path))
+    parts: list[str] = [p.text for p in doc.paragraphs if p.text and p.text.strip()]
+    for table in doc.tables:
+        for row in table.rows:
+            row_text = "\t".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+            if row_text:
+                parts.append(row_text)
+    content = "\n".join(parts).strip()
+    if not content:
+        return []
+    return [Document(page_content=content, metadata={"source": str(path)})]
 
 
 def load_document(file_path: str):
@@ -42,20 +57,19 @@ def load_document(file_path: str):
 
     if extension == ".pdf":
         loader = PyPDFLoader(str(path))
+        return loader.load()
 
-    elif extension == ".txt":
+    if extension == ".txt":
         loader = TextLoader(
             str(path),
             encoding="utf-8",
         )
+        return loader.load()
 
-    elif extension == ".docx":
-        loader = Docx2txtLoader(str(path))
+    if extension == ".docx":
+        return _load_docx(path)
 
-    else:
-        raise ValueError(
-            f"Unsupported file type: {extension}"
-        )
-
-    return loader.load()
+    raise ValueError(
+        f"Unsupported file type: {extension}"
+    )
 
